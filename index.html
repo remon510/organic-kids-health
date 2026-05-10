@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こどもみらい診断 | オーガニック食育・健康チェック</title>
+<style>
+  :root {
+    --green-deep: #2d6a4f;
+    --green-mid: #52b788;
+    --green-light: #b7e4c7;
+    --green-pale: #d8f3dc;
+    --yellow: #f4d35e;
+    --orange: #f28c38;
+    --red-soft: #e07a5f;
+    --cream: #fdf8f0;
+    --brown: #8b5e3c;
+    --text: #2c2c2c;
+    --text-mid: #555;
+    --text-light: #888;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(45,106,79,0.10);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== TOP ===== */
+  #screen-top {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #e8f5e9 0%, #f1f8e9 40%, #fff8e1 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-top.active { display: flex; }
+
+  .top-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.18;
+  }
+  .top-bg-circle.c1 {
+    width: 320px; height: 320px;
+    background: var(--green-mid);
+    top: -80px; right: -80px;
+  }
+  .top-bg-circle.c2 {
+    width: 200px; height: 200px;
+    background: var(--yellow);
+    bottom: 40px; left: -60px;
+  }
+
+  .top-illustration {
+    font-size: 80px;
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .top-badge {
+    background: var(--green-mid);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .top-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--green-deep);
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .top-title span { color: var(--orange); }
+
+  .top-sub {
+    font-size: 14px;
+    color: var(--text-mid);
+    text-align: center;
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 320px;
+  }
+
+  .top-features {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .top-feat {
+    background: white;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--green-deep);
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 18px 52px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(45,106,79,0.35);
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(45,106,79,0.4); }
+  .btn-start:active { transform: translateY(0); }
+
+  .top-note {
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--text-light);
+    text-align: center;
+  }
+
+  /* ===== QUIZ ===== */
+  #screen-quiz {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e8f5e9 0%, var(--cream) 30%);
+    padding: 0 0 40px;
+  }
+  #screen-quiz.active { display: block; }
+
+  .quiz-header {
+    background: var(--green-deep);
+    padding: 20px 24px 28px;
+    position: relative;
+  }
+  .quiz-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .quiz-logo { color: white; font-size: 14px; font-weight: 700; opacity: 0.9; }
+  .quiz-count { color: white; font-size: 13px; opacity: 0.8; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--yellow);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .quiz-body {
+    padding: 28px 20px 20px;
+  }
+
+  .quiz-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-pale);
+    color: var(--green-deep);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .quiz-hint {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .choices-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .choice-btn {
+    background: white;
+    border: 2.5px solid #e8f5e9;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .choice-btn .choice-icon {
+    font-size: 22px;
+    min-width: 32px;
+    text-align: center;
+  }
+  .choice-btn .choice-text { flex: 1; line-height: 1.4; }
+  .choice-btn .choice-score-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: background 0.2s;
+  }
+  .choice-btn:hover {
+    border-color: var(--green-mid);
+    background: var(--green-pale);
+    transform: translateX(4px);
+  }
+  .choice-btn.selected {
+    border-color: var(--green-deep);
+    background: linear-gradient(135deg, #e8f5e9, #d8f3dc);
+    transform: translateX(4px);
+  }
+  .choice-btn.selected .choice-score-dot { background: var(--green-deep); }
+
+  .quiz-nav {
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .btn-back {
+    background: none;
+    border: 2px solid #ccc;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--green-mid); color: var(--green-deep); }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 900;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(45,106,79,0.3);
+    transition: all 0.2s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .btn-next.enabled {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .btn-next.enabled:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,106,79,0.4); }
+
+  /* ===== LOADING ===== */
+  #screen-loading {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #e8f5e9, #fff8e1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  #screen-loading.active { display: flex; }
+
+  .loading-icon { font-size: 64px; margin-bottom: 24px; animation: spin-slow 2s linear infinite; }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .loading-title { font-size: 20px; font-weight: 800; color: var(--green-deep); margin-bottom: 12px; }
+  .loading-bar-wrap {
+    width: 240px; height: 10px;
+    background: rgba(45,106,79,0.15);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .loading-bar-fill {
+    height: 100%;
+    background: var(--green-mid);
+    border-radius: 10px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .loading-msg { font-size: 13px; color: var(--text-mid); text-align: center; }
+
+  /* ===== RESULT ===== */
+  #screen-result {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e8f5e9 0%, var(--cream) 40%);
+    padding: 0 0 60px;
+  }
+  #screen-result.active { display: block; }
+
+  .result-header {
+    background: var(--green-deep);
+    padding: 28px 24px 40px;
+    text-align: center;
+    position: relative;
+  }
+  .result-header-label {
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .result-header-title {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .result-header-sub {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+  }
+
+  .result-card-main {
+    margin: -20px 20px 20px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .result-rank-icon { font-size: 64px; margin-bottom: 8px; }
+  .result-rank-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  .result-rank-name {
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .result-rank-en {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+  }
+
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .score-ring {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+  .score-ring svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+  .score-ring-bg { fill: none; stroke: #e8f5e9; stroke-width: 12; }
+  .score-ring-fill {
+    fill: none;
+    stroke: var(--green-mid);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 339.3;
+    stroke-dashoffset: 339.3;
+    transition: stroke-dashoffset 1.5s ease;
+  }
+  .score-ring-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .score-num { font-size: 36px; font-weight: 900; color: var(--green-deep); line-height: 1; }
+  .score-unit { font-size: 12px; color: var(--text-light); }
+
+  .result-rank-desc {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--green-deep);
+    padding: 0 20px;
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .advice-cards {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .advice-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .advice-card-icon {
+    font-size: 28px;
+    min-width: 40px;
+    text-align: center;
+  }
+  .advice-card-body {}
+  .advice-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .advice-card-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.65;
+  }
+  .advice-card.priority {
+    border-left: 4px solid var(--orange);
+  }
+  .advice-card.good {
+    border-left: 4px solid var(--green-mid);
+  }
+  .advice-card.tip {
+    border-left: 4px solid var(--yellow);
+  }
+
+  .radar-wrap {
+    padding: 0 20px;
+    background: white;
+    margin: 0 20px 20px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+  .radar-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 16px; text-align: center; }
+
+  .score-bars { display: flex; flex-direction: column; gap: 12px; }
+  .score-bar-row { display: flex; align-items: center; gap: 10px; }
+  .score-bar-label { font-size: 12px; color: var(--text-mid); width: 80px; flex-shrink: 0; font-weight: 600; }
+  .score-bar-track { flex: 1; background: #e8f5e9; border-radius: 10px; height: 10px; overflow: hidden; }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-deep));
+    width: 0%;
+    transition: width 1.2s ease;
+  }
+  .score-bar-val { font-size: 12px; font-weight: 800; color: var(--green-deep); width: 30px; text-align: right; }
+
+  .btn-retry {
+    display: block;
+    margin: 24px auto 0;
+    background: white;
+    border: 2.5px solid var(--green-mid);
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--green-deep);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { background: var(--green-pale); }
+
+  .result-footer {
+    text-align: center;
+    padding: 16px 20px 0;
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+
+  /* animation */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP ===== -->
+<div id="screen-top" class="screen active">
+  <div class="top-bg-circle c1"></div>
+  <div class="top-bg-circle c2"></div>
+
+  <div class="top-illustration">🌿</div>
+  <div class="top-badge">🌱 子ども食育・健康診断</div>
+  <h1 class="top-title">こどもの未来を<br><span>オーガニックに</span>守ろう</h1>
+  <p class="top-sub">
+    日々の食事・生活習慣についての10問に答えるだけで、
+    あなた家族の「オーガニック・ライフスタイル達成度」と
+    未来への健康アドバイスをお届けします。
+  </p>
+
+  <div class="top-features">
+    <div class="top-feat">🕐 約3分で完了</div>
+    <div class="top-feat">✅ 全10問</div>
+    <div class="top-feat">🎁 無料診断</div>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">診断スタート →</button>
+  <p class="top-note">個人情報の登録は不要です</p>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <div class="quiz-logo">🌿 こどもみらい診断</div>
+      <div class="quiz-count" id="quiz-count">1 / 10</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:10%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="quiz-category-badge" id="quiz-category">🥗 食事・食材</div>
+    <div class="quiz-question" id="quiz-question">質問がここに入ります</div>
+    <div class="quiz-hint" id="quiz-hint">補足説明</div>
+    <div class="choices-grid" id="choices-grid"></div>
+
+    <div class="quiz-nav">
+      <button class="btn-back" id="btn-back" onclick="prevQuestion()">← 戻る</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">次へ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOADING ===== -->
+<div id="screen-loading" class="screen">
+  <div class="loading-icon">🔬</div>
+  <div class="loading-title">診断中です…</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar-fill" id="loading-bar"></div>
+  </div>
+  <div class="loading-msg" id="loading-msg">回答を分析しています</div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="result-header-label">診断結果</div>
+    <div class="result-header-title" id="result-header-title">診断完了！</div>
+    <div class="result-header-sub" id="result-header-sub">あなたのオーガニック達成度</div>
+  </div>
+
+  <div class="result-card-main fade-in">
+    <div class="result-rank-icon" id="result-icon">🌿</div>
+    <div class="result-rank-label">ORGANIC LEVEL</div>
+    <div class="result-rank-name" id="result-rank-name">ランク名</div>
+    <div class="result-rank-en" id="result-rank-en">Rank EN</div>
+
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="score-ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="score-ring-fill" id="ring-fill" cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="score-ring-text">
+          <div class="score-num" id="score-num">0</div>
+          <div class="score-unit">点 / 100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-rank-desc" id="result-rank-desc">説明テキスト</div>
+  </div>
+
+  <!-- スコア内訳 -->
+  <div class="section-title">📊 カテゴリ別スコア</div>
+  <div class="radar-wrap">
+    <div class="score-bars" id="score-bars"></div>
+  </div>
+
+  <!-- アドバイス -->
+  <div class="section-title">💡 パーソナルアドバイス</div>
+  <div class="advice-cards" id="advice-cards"></div>
+
+  <div class="result-footer">
+    ※本診断は健康的な生活習慣への意識向上を目的とした参考情報です。<br>
+    医療診断ではありません。健康上の相談は医師へご相談ください。
+  </div>
+
+  <button class="btn-retry" onclick="retryQuiz()">🔄 もう一度診断する</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    category: "🥗 食事・食材",
+    question: "週に何回、手作りの食事を子どもに食べさせていますか？",
+    hint: "外食・市販の惣菜・冷凍食品を使わずに自炊した場合を「手作り」とします",
+    choices: [
+      { icon: "🍳", text: "ほぼ毎日（週6〜7回）", score: { food: 4, effort: 4 } },
+      { icon: "🥘", text: "週4〜5回程度", score: { food: 3, effort: 3 } },
+      { icon: "🍱", text: "週2〜3回程度", score: { food: 2, effort: 2 } },
+      { icon: "🍔", text: "週1回以下が多い", score: { food: 0, effort: 1 } },
+    ]
+  },
+  {
+    id: 2,
+    category: "🛒 食材の選び方",
+    question: "食材を選ぶとき、最も重視しているポイントは何ですか？",
+    hint: "最も近いものを一つ選んでください",
+    choices: [
+      { icon: "🌾", text: "無農薬・オーガニック認証の有無", score: { organic: 4, knowledge: 3 } },
+      { icon: "🏡", text: "産地や生産者のこだわり", score: { organic: 3, knowledge: 4 } },
+      { icon: "💰", text: "価格とコストパフォーマンス", score: { organic: 1, knowledge: 1 } },
+      { icon: "🏪", text: "近所のスーパーで手軽に買えること", score: { organic: 0, knowledge: 0 } },
+    ]
+  },
+  {
+    id: 3,
+    category: "🌿 オーガニック食材",
+    question: "オーガニック・無農薬食材を購入する頻度は？",
+    hint: "全食材に占めるオーガニック比率のイメージで選んでください",
+    choices: [
+      { icon: "💯", text: "半分以上をオーガニックにしている", score: { organic: 4, food: 3 } },
+      { icon: "🌱", text: "一部（旬の野菜や肉類など）に使っている", score: { organic: 3, food: 2 } },
+      { icon: "🔍", text: "興味はあるが、あまり購入できていない", score: { organic: 1, knowledge: 2 } },
+      { icon: "❓", text: "あまり意識したことがない", score: { organic: 0, knowledge: 0 } },
+    ]
+  },
+  {
+    id: 4,
+    category: "📚 食育・知識",
+    question: "子どもと一緒に食事や食材について話す機会はありますか？",
+    hint: "「これはどこで育つの？」「どんな栄養があるの？」などの会話を指します",
+    choices: [
+      { icon: "😄", text: "毎日のように話している", score: { knowledge: 4, effort: 4 } },
+      { icon: "🗣️", text: "週に数回は話す機会がある", score: { knowledge: 3, effort: 3 } },
+      { icon: "💬", text: "月に数回くらい", score: { knowledge: 2, effort: 1 } },
+      { icon: "🤐", text: "ほとんど話したことがない", score: { knowledge: 0, effort: 0 } },
+    ]
+  },
+  {
+    id: 5,
+    category: "🥦 野菜・バランス",
+    question: "子どもの食事に野菜はどのくらい含まれていますか？",
+    hint: "1日の食事全体でみた野菜の割合のイメージです",
+    choices: [
+      { icon: "🥗", text: "毎食、たっぷり野菜を摂れている", score: { food: 4, health: 4 } },
+      { icon: "🥕", text: "1日に1〜2回は野菜料理がある", score: { food: 3, health: 3 } },
+      { icon: "🍅", text: "野菜は少なめだが気をつけている", score: { food: 2, health: 2 } },
+      { icon: "🍟", text: "野菜が少ない食事が続きがち", score: { food: 0, health: 0 } },
+    ]
+  },
+  {
+    id: 6,
+    category: "🏃 運動・外遊び",
+    question: "子どもが屋外で体を動かす時間はどのくらいですか？",
+    hint: "公園遊び、スポーツ、通学（徒歩）なども含みます",
+    choices: [
+      { icon: "⚽", text: "毎日1時間以上は外で遊んでいる", score: { health: 4, effort: 3 } },
+      { icon: "🚴", text: "週4〜5日は外遊びがある", score: { health: 3, effort: 2 } },
+      { icon: "🌳", text: "週2〜3日程度", score: { health: 2, effort: 1 } },
+      { icon: "📱", text: "屋内での時間が多い", score: { health: 0, effort: 0 } },
+    ]
+  },
+  {
+    id: 7,
+    category: "😴 睡眠・生活リズム",
+    question: "子どもの就寝時間はだいたい何時ですか？",
+    hint: "小学生低学年〜就学前（3〜8歳）の推奨就寝時間は20〜21時台が目安です",
+    choices: [
+      { icon: "🌙", text: "20時〜21時台に寝かせられている", score: { health: 4, effort: 4 } },
+      { icon: "🌟", text: "22時頃には寝ている", score: { health: 3, effort: 3 } },
+      { icon: "🌛", text: "23時前後が多い", score: { health: 1, effort: 1 } },
+      { icon: "🦉", text: "23時を過ぎることが多い", score: { health: 0, effort: 0 } },
+    ]
+  },
+  {
+    id: 8,
+    category: "🧴 添加物・安全性",
+    question: "食品添加物や農薬への意識・知識はありますか？",
+    hint: "ラベルを読む習慣や避けるべき成分などの知識を指します",
+    choices: [
+      { icon: "🔬", text: "詳しく調べており、ラベルをよく確認する", score: { knowledge: 4, organic: 3 } },
+      { icon: "📋", text: "基本的なものは知っており、少し意識している", score: { knowledge: 3, organic: 2 } },
+      { icon: "🤔", text: "気になっているが、詳しくはわからない", score: { knowledge: 1, organic: 1 } },
+      { icon: "😅", text: "あまり気にしたことがない", score: { knowledge: 0, organic: 0 } },
+    ]
+  },
+  {
+    id: 9,
+    category: "🌾 体験・体験農業",
+    question: "子どもが食材に触れる体験（農業体験・料理・収穫）はしていますか？",
+    hint: "家庭菜園、料理の手伝い、農場・市民農園なども含みます",
+    choices: [
+      { icon: "🌻", text: "定期的に農業体験や料理を一緒にしている", score: { knowledge: 4, effort: 4 } },
+      { icon: "🍅", text: "時々料理の手伝いをさせている", score: { knowledge: 3, effort: 3 } },
+      { icon: "🌿", text: "プランターや家庭菜園で少し育てている", score: { knowledge: 2, effort: 2 } },
+      { icon: "😐", text: "あまりできていない", score: { knowledge: 0, effort: 0 } },
+    ]
+  },
+  {
+    id: 10,
+    category: "💭 意識・将来ビジョン",
+    question: "子どもの食と健康への長期的な取り組みについて、どう感じていますか？",
+    hint: "現在の状況と、これからへの意欲をお聞かせください",
+    choices: [
+      { icon: "🌟", text: "明確な方針があり、継続して取り組んでいる", score: { effort: 4, knowledge: 3 } },
+      { icon: "💪", text: "もっとよくしたいと積極的に取り組んでいる", score: { effort: 3, knowledge: 2 } },
+      { icon: "🌱", text: "少しずつ意識を変えていこうとしている", score: { effort: 2, knowledge: 1 } },
+      { icon: "😔", text: "大切だとは思うが、なかなか行動できていない", score: { effort: 0, knowledge: 0 } },
+    ]
+  }
+];
+
+const RANKS = [
+  {
+    min: 85,
+    icon: "🏆",
+    name: "オーガニックマスター",
+    en: "Organic Master",
+    color: "#2d6a4f",
+    desc: "素晴らしい！あなたのご家庭は、食と健康への意識が非常に高く、子どもの未来に最高の基盤を築いています。オーガニックな食生活・生活習慣が日常に深く根付いており、お子さんも食への興味と健全な体を育んでいることでしょう。ぜひ周囲にもその取り組みを広げてみてください。"
+  },
+  {
+    min: 65,
+    icon: "🌿",
+    name: "グリーンライフ実践家",
+    en: "Green Life Practitioner",
+    color: "#52b788",
+    desc: "とても意識が高く、実践できていますね！日々の食事や生活習慣において、子どもの健康を大切にする姿勢が随所に見られます。いくつかの習慣をさらに強化することで、さらに豊かなオーガニックライフを実現できます。"
+  },
+  {
+    min: 45,
+    icon: "🌱",
+    name: "芽吹きフリースタイル",
+    en: "Sprouting Free Style",
+    color: "#f4d35e",
+    desc: "意識の芽は確かに育っています！全体的にバランスよく取り組もうとしている姿勢が伝わります。いくつかの重点ポイントを改善することで、お子さんの健康への好影響が期待できます。一歩ずつ丁寧に取り組んでいきましょう。"
+  },
+  {
+    min: 25,
+    icon: "🌰",
+    name: "これから育てる種",
+    en: "Growing Seed",
+    color: "#f28c38",
+    desc: "まだ始まったばかり！でも、この診断を受けたこと自体が、子どもの未来を考えている証拠です。今日から少しずつ意識を変えていくだけで、半年後には大きな変化が生まれます。焦らず、まず1つから始めましょう。"
+  },
+  {
+    min: 0,
+    icon: "🪴",
+    name: "スタートライン",
+    en: "At the Starting Line",
+    color: "#e07a5f",
+    desc: "気づきのチャンスです！子どもの健康と食育は、今日この瞬間から変えられます。完璧を目指す必要はありません。まずは週に1回の手作り食事や、食材のラベルを少し気にするところから始めてみてください。"
+  }
+];
+
+const CATEGORY_LABELS = {
+  food: "食事・食材",
+  organic: "オーガニック度",
+  knowledge: "食育・知識",
+  health: "健康習慣",
+  effort: "取り組み姿勢"
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let categoryScores = { food: 0, organic: 0, knowledge: 0, health: 0, effort: 0 };
+let categoryMax = { food: 0, organic: 0, knowledge: 0, health: 0, effort: 0 };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById('quiz-count').textContent = `${current + 1} / ${QUESTIONS.length}`;
+  document.getElementById('progress-bar').style.width = `${((current + 1) / QUESTIONS.length) * 100}%`;
+  document.getElementById('quiz-category').textContent = q.category;
+  document.getElementById('quiz-question').textContent = q.question;
+  document.getElementById('quiz-hint').textContent = q.hint;
+  document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `
+      <span class="choice-icon">${c.icon}</span>
+      <span class="choice-text">${c.text}</span>
+      <span class="choice-score-dot"></span>
+    `;
+    btn.onclick = () => selectChoice(i);
+    grid.appendChild(btn);
+  });
+
+  updateNextBtn();
+  grid.classList.remove('fade-in');
+  void grid.offsetWidth;
+  grid.classList.add('fade-in');
+}
+
+function selectChoice(idx) {
+  answers[current] = idx;
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('btn-next');
+  const isLast = current === QUESTIONS.length - 1;
+  btn.textContent = isLast ? '診断する 🌿' : '次へ →';
+  btn.classList.toggle('enabled', answers[current] !== null);
+}
+
+function nextQuestion() {
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    runDiagnosis();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function runDiagnosis() {
+  showScreen('screen-loading');
+  const msgs = [
+    "回答を分析しています...",
+    "食習慣スコアを計算中...",
+    "オーガニック度を測定中...",
+    "健康アドバイスを生成しています...",
+    "診断結果をまとめています..."
+  ];
+  let pct = 0;
+  let step = 0;
+  const bar = document.getElementById('loading-bar');
+  const msg = document.getElementById('loading-msg');
+
+  const interval = setInterval(() => {
+    pct += 20;
+    bar.style.width = pct + '%';
+    msg.textContent = msgs[step] || msgs[msgs.length - 1];
+    step++;
+    if (pct >= 100) {
+      clearInterval(interval);
+      setTimeout(showResult, 400);
+    }
+  }, 350);
+}
+
+function calcScores() {
+  const totals = { food: 0, organic: 0, knowledge: 0, health: 0, effort: 0 };
+  const maxes = { food: 0, organic: 0, knowledge: 0, health: 0, effort: 0 };
+
+  QUESTIONS.forEach((q, qi) => {
+    const chosen = q.choices[answers[qi]];
+    if (!chosen) return;
+    Object.entries(chosen.score).forEach(([cat, val]) => {
+      totals[cat] = (totals[cat] || 0) + val;
+    });
+    // find max for each category from all choices
+    q.choices.forEach(c => {
+      Object.entries(c.score).forEach(([cat, val]) => {
+        maxes[cat] = Math.max(maxes[cat] || 0, val);
+      });
+    });
+  });
+
+  // recalculate max per category summed across questions
+  const realMaxes = { food: 0, organic: 0, knowledge: 0, health: 0, effort: 0 };
+  QUESTIONS.forEach(q => {
+    const bestScores = {};
+    q.choices.forEach(c => {
+      Object.entries(c.score).forEach(([cat, val]) => {
+        bestScores[cat] = Math.max(bestScores[cat] || 0, val);
+      });
+    });
+    Object.entries(bestScores).forEach(([cat, val]) => {
+      realMaxes[cat] = (realMaxes[cat] || 0) + val;
+    });
+  });
+
+  return { totals, realMaxes };
+}
+
+function showResult() {
+  const { totals, realMaxes } = calcScores();
+
+  // Compute per-category percentage
+  const catPcts = {};
+  Object.keys(totals).forEach(cat => {
+    catPcts[cat] = realMaxes[cat] > 0 ? Math.round((totals[cat] / realMaxes[cat]) * 100) : 0;
+  });
+
+  // Overall score = weighted average
+  const weights = { food: 2.5, organic: 2, knowledge: 2, health: 2, effort: 1.5 };
+  let weightedSum = 0, weightTotal = 0;
+  Object.keys(catPcts).forEach(cat => {
+    weightedSum += catPcts[cat] * (weights[cat] || 1);
+    weightTotal += (weights[cat] || 1);
+  });
+  const overallScore = Math.round(weightedSum / weightTotal);
+
+  // Find rank
+  const rank = RANKS.find(r => overallScore >= r.min) || RANKS[RANKS.length - 1];
+
+  // Render result screen
+  document.getElementById('result-header-title').textContent = `診断完了！`;
+  document.getElementById('result-header-sub').textContent = `あなたのオーガニック達成度: ${overallScore}点`;
+  document.getElementById('result-icon').textContent = rank.icon;
+  document.getElementById('result-rank-name').textContent = rank.name;
+  document.getElementById('result-rank-name').style.color = rank.color;
+  document.getElementById('result-rank-en').textContent = rank.en;
+  document.getElementById('result-rank-desc').textContent = rank.desc;
+
+  showScreen('screen-result');
+
+  // Animate score ring
+  setTimeout(() => {
+    const circ = 2 * Math.PI * 54;
+    const offset = circ * (1 - overallScore / 100);
+    const ring = document.getElementById('ring-fill');
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = rank.color;
+  }, 100);
+
+  // Animate score number
+  animateNumber('score-num', 0, overallScore, 1200);
+
+  // Category bars
+  const barsEl = document.getElementById('score-bars');
+  barsEl.innerHTML = '';
+  Object.keys(catPcts).forEach((cat, i) => {
+    const pct = catPcts[cat];
+    const row = document.createElement('div');
+    row.className = 'score-bar-row';
+    row.innerHTML = `
+      <div class="score-bar-label">${CATEGORY_LABELS[cat]}</div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="bar-${cat}" style="width:0%"></div>
+      </div>
+      <div class="score-bar-val">${pct}%</div>
+    `;
+    barsEl.appendChild(row);
+    setTimeout(() => {
+      document.getElementById(`bar-${cat}`).style.width = pct + '%';
+    }, 200 + i * 100);
+  });
+
+  // Generate advice
+  const adviceEl = document.getElementById('advice-cards');
+  adviceEl.innerHTML = '';
+  const advices = generateAdvice(catPcts, overallScore);
+  advices.forEach(a => {
+    const card = document.createElement('div');
+    card.className = `advice-card ${a.type}`;
+    card.innerHTML = `
+      <div class="advice-card-icon">${a.icon}</div>
+      <div class="advice-card-body">
+        <div class="advice-card-title">${a.title}</div>
+        <div class="advice-card-text">${a.text}</div>
+      </div>
+    `;
+    adviceEl.appendChild(card);
+  });
+}
+
+function generateAdvice(pcts, overall) {
+  const advices = [];
+
+  // Strengths
+  const maxCat = Object.entries(pcts).sort((a,b) => b[1]-a[1])[0];
+  const goodMessages = {
+    food: { icon: "🍳", title: "手作り食の実践が光ります！", text: "毎日の手作り食事は、子どもの味覚形成と腸内環境に大きな好影響を与えます。この習慣をぜひ続けてください。" },
+    organic: { icon: "🌾", title: "オーガニック選択が優秀！", text: "農薬・添加物を意識した食材選びは、子どもの免疫力と発育に直結します。この先もこの姿勢を維持しましょう。" },
+    knowledge: { icon: "📚", title: "食育知識が豊富！", text: "食材や栄養への知識が高いことで、子どもに正しい食習慣が自然と伝わります。食の話をする習慣は一生の財産です。" },
+    health: { icon: "💪", title: "健康習慣がしっかりしています！", text: "運動・睡眠・野菜摂取のバランスが取れた生活は、子どもの脳と体の発達に最適な環境を作り出しています。" },
+    effort: { icon: "🌟", title: "取り組む意欲が素晴らしい！", text: "継続的に取り組もうとする姿勢こそが、子どもに最も伝わる「生きた食育」です。その意欲を行動につなげましょう。" }
+  };
+  if (maxCat[1] >= 60) {
+    const m = goodMessages[maxCat[0]];
+    advices.push({ type: 'good', ...m });
+  }
+
+  // Weaknesses & specific advice
+  if (pcts.organic < 50) {
+    advices.push({
+      type: 'priority',
+      icon: '🛒',
+      title: 'まず1品、オーガニックに切り替えを',
+      text: '全部を変える必要はありません。子どもが毎日食べる「米」「卵」「葉野菜」のどれかひとつをオーガニックに変えるだけで、農薬への暴露量を大幅に減らせます。'
+    });
+  }
+  if (pcts.food < 50) {
+    advices.push({
+      type: 'priority',
+      icon: '🍱',
+      title: '週末まとめ調理で手作り頻度UP',
+      text: '週末に野菜を煮る・下味をつけるなど「作り置き」を活用すると、平日の手作り食事が格段に増やせます。まず週3回の手作りを目標にしてみましょう。'
+    });
+  }
+  if (pcts.knowledge < 50) {
+    advices.push({
+      type: 'tip',
+      icon: '🗣️',
+      title: '食卓での「食べ物の話」を習慣に',
+      text: '「このにんじんはどこで育つの？」という一言から食育は始まります。子どもに食材の色・形・においを教える小さな習慣が、長期的な食への関心につながります。'
+    });
+  }
+  if (pcts.health < 50) {
+    advices.push({
+      type: 'tip',
+      icon: '🌙',
+      title: '就寝時間を30分早めるチャレンジ',
+      text: '子どもの成長ホルモンは就寝後2〜3時間に最も多く分泌されます。今より30分だけ早く寝かせる「ちょっと早寝チャレンジ」から始めてみましょう。'
+    });
+  }
+  if (pcts.effort < 50) {
+    advices.push({
+      type: 'tip',
+      icon: '📅',
+      title: '月に1回の「オーガニックデー」から',
+      text: '毎日完璧にしようとすると続きません。「月に1回だけ食材の産地やラベルを気にする日」を設けるだけで、意識は確実に変わっていきます。'
+    });
+  }
+
+  // Bonus encouragement
+  if (overall >= 70) {
+    advices.push({
+      type: 'good',
+      icon: '🎉',
+      title: 'あなたの取り組みが子どもの未来を作る',
+      text: '高いスコアを維持できているのは、毎日の積み重ねの証です。半年後・1年後のお子さんの成長が楽しみですね。このペースで継続しましょう！'
+    });
+  } else if (overall >= 40) {
+    advices.push({
+      type: 'tip',
+      icon: '🌱',
+      title: '小さな一歩を積み重ねれば必ず変わる',
+      text: '今すぐ全部変える必要はありません。まず「弱いカテゴリ」を1つ選んで、1ヶ月間だけ意識してみましょう。習慣化できたら次の一手へ進みましょう。'
+    });
+  }
+
+  return advices.slice(0, 5);
+}
+
+function animateNumber(id, from, to, duration) {
+  const el = document.getElementById(id);
+  const start = performance.now();
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function retryQuiz() {
+  showScreen('screen-top');
+}
+</script>
+</body>
+</html>
